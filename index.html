@@ -45,6 +45,11 @@ section{padding:72px 5vw}h2{font-size:clamp(1.6rem,3.4vw,2.4rem);margin-bottom:1
 .card .ph{height:210px;display:flex;align-items:center;justify-content:center;transition:transform .2s}.card:hover .ph{transform:translateZ(30px)}
 .card img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(13,39,69,.2))}
 .card h3{font-size:1.02rem;margin-top:14px}.card span{display:block;margin-top:2px;color:var(--mut);font-size:.88rem}
+.q{width:100%;max-width:560px;display:block;padding:14px 18px;border:1px solid var(--line);border-radius:999px;font:1rem Figtree,system-ui,sans-serif;margin-bottom:18px;background:#fff;color:var(--ink)}.q:focus{border-color:var(--cu);outline:none;box-shadow:0 0 0 3px rgba(180,98,58,.18)}
+.ask{font-weight:600;margin-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.chips button{border:1px solid var(--cu);background:#fff;color:var(--cu);padding:8px 18px;border-radius:999px;font:600 .95rem Figtree,system-ui,sans-serif;cursor:pointer}.chips button:hover{background:var(--cu);color:#fff}#none[hidden]{display:none}#none{color:var(--mut);margin-bottom:20px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}.card{animation:rise .5s ease both}@media(prefers-reduced-motion:reduce){.card{animation:none}}
+.avis{text-align:center;background:var(--soft)}.avis .lead{margin-left:auto;margin-right:auto}.avis .btn{background:#f5a623;color:#1b1b1b}.avis .btn:hover{background:#e0931a}
+.stars{display:flex;justify-content:center;gap:6px;margin-bottom:18px}.stars button{background:none;border:0;font-size:2.8rem;line-height:1;color:#cfd6df;cursor:pointer;transition:transform .15s,color .15s;padding:0 2px}.stars button.on{color:#f5a623}.stars button:hover{transform:scale(1.15)}#after[hidden]{display:none}#thx{margin-bottom:14px;font-weight:600}
 .contact{background:var(--ink);color:#fff;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px}
 .contact p{color:#b9c6d8}.contact a{color:#fff}
 form{display:grid;gap:12px}input,textarea{width:100%;padding:12px 14px;border-radius:10px;border:0;font:1rem Figtree;background:#fff;color:var(--ink)}
@@ -67,7 +72,8 @@ form{display:grid;gap:12px}input,textarea{width:100%;padding:12px 14px;border-ra
 <div class="c"><h3>Installation et formation</h3><p>Mise en service sur site et prise en main de vos équipes.</p></div>
 <div class="c"><h3>Pièces et maintenance</h3><p>Pièces de rechange disponibles et assistance technique réactive.</p></div></section>
 <section id="catalogue"><h2>Nos machines</h2><p class="lead">Survolez une machine pour l’incliner. Cliquez pour demander un devis.</p>
-<div class="tabs" id="tabs"></div><div class="grid" id="grid"></div></section>
+<input id="q" class="q" type="search" placeholder="Rechercher : moulin, huile, amandes, طحن, زيت…" aria-label="Rechercher une machine"><p class="ask">Que souhaitez-vous faire ?</p><div class="chips" id="chips"></div><div class="tabs" id="tabs"></div><p id="none" hidden>Aucune machine trouvée. Écrivez-nous sur WhatsApp : nous fabriquons aussi sur mesure.</p><div class="grid" id="grid"></div></section>
+<section class="avis" id="avis"><h2>Votre avis compte</h2><p class="lead">Vous avez acheté une machine chez Ribane Industrie ? Cliquez sur les étoiles pour la noter.</p><div class="stars" id="stars" role="group" aria-label="Note sur 5"><button type="button" aria-label="1 étoile">★</button><button type="button" aria-label="2 étoiles">★</button><button type="button" aria-label="3 étoiles">★</button><button type="button" aria-label="4 étoiles">★</button><button type="button" aria-label="5 étoiles">★</button></div><div id="after" hidden><p id="thx"></p><a id="act" class="btn" target="_blank" rel="noopener"></a></div></section>
 <section class="contact" id="contact"><div><h2>Parlons de votre projet</h2><p>Décrivez la machine et la capacité souhaitées, nous vous répondons avec un devis.</p><p style="margin-top:18px">Téléphone / WhatsApp : <a href="tel:+212621654061">06 21 65 40 61</a><br>E-mail : <a href="mailto:ribaneindustrie385@gmail.com">ribaneindustrie385@gmail.com</a></p><p style="margin-top:14px">Suivez-nous : <a href="https://www.facebook.com/?locale=fr_FR" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></p></div>
 <form id="f"><input name="n" placeholder="Votre nom" required aria-label="Nom"><input name="t" placeholder="Téléphone" required aria-label="Téléphone"><textarea name="m" rows="4" placeholder="Machine souhaitée et capacité" aria-label="Message"></textarea><button class="btn" type="submit">Envoyer sur WhatsApp</button><p id="ok">Votre message s’ouvre dans WhatsApp. Appuyez sur Envoyer pour le transmettre.</p></form></section></main>
 <a class="wa" href="https://wa.me/212621654061?text=Bonjour%20Ribane%20Industrie%2C%20je%20souhaite%20un%20devis." target="_blank" rel="noopener">WhatsApp</a>
@@ -91,15 +97,27 @@ st.addEventListener('pointermove',e=>{if(drag){const d=(e.clientX-lx)*.006;ang+=
 ['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,()=>drag=false));
 loop();
 // Catalogue
-const cats=['Tous',...new Set(M.map(m=>m.c))];let cur='Tous';
+const cats=['Tous',...new Set(M.map(m=>m.c))];let cur='Tous',qs='';
+const SYN={'Presse à huile':'huile zit زيت presse olive','Plumeuse à volailles':'plumeuse poulet volaille plumer دجاج','Extracteur de pulpe à double trémie':'pulpe extracteur fruits','Moulins':'moulin moudre farine grain grains epice epices tahin طحن طحين طاحونة توابل','Broyeurs':'broyeur broyer hachoir viande sucre sel poudre amlou طحن مفرمة سكر ملح','Torréfaction':'torrefacteur torrefaction griller grille amande amandes cafe cacahuete graines تحميص لوز','Transformation':'huile presse pulpe plumeuse poulet volaille plumer زيت دجاج','Cuisson et mélange':'marmite melange melanger cuisson chocolat drageuse enrober خلاط طبخ'};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const list=()=>{const t=norm(qs).split(/\s+/).filter(Boolean);const r=M.filter(m=>(cur==='Tous'||m.c===cur)&&t.every(w=>norm(m.n+' '+m.c+' '+(SYN[m.n]||SYN[m.c]||'')).includes(w)));$('#none').hidden=r.length>0;return r};
+$('#q').oninput=e=>{qs=e.target.value;show()};
+$('#chips').innerHTML=[['Moudre','moulin'],['Broyer','broyeur'],['Griller','torrefaction'],['Presser l’huile','huile'],['Plumer','plumeuse'],['Mélanger','melange']].map(c=>'<button type="button" data-k="'+c[1]+'">'+c[0]+'</button>').join('');
+$('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{qs=b.dataset.k;cur='Tous';$('#q').value=qs;show()});
 function show(){$('#tabs').innerHTML=cats.map(c=>'<button aria-pressed="'+(c===cur)+'">'+c+'</button>').join('');
 $('#tabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{cur=cats[i];show()});
-$('#grid').innerHTML=M.filter(m=>cur==='Tous'||m.c===cur).map(m=>'<a class="card" href="#contact" data-n="'+m.n+'"><div class="ph"><img loading="lazy" alt="'+m.n+'" src="'+m.s+'"></div><h3>'+m.n+'</h3><span>'+m.c+'</span></a>').join('');
+$('#grid').innerHTML=list().map(m=>'<a class="card" href="#contact" data-n="'+m.n+'"><div class="ph"><img loading="lazy" alt="'+m.n+'" src="'+m.s+'"></div><h3>'+m.n+'</h3><span>'+m.c+'</span></a>').join('');
 $('#grid').querySelectorAll('.card').forEach(c=>{
 c.onpointermove=e=>{if(rm)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='rotateY('+x*16+'deg) rotateX('+-y*16+'deg)'};
 c.onpointerleave=()=>c.style.transform='';
 c.onclick=()=>{try{$('textarea').value='Bonjour, je souhaite un devis pour : '+c.dataset.n}catch(e){}}})}
 show();
+const REVIEW_URL='https://www.google.com/search?q=Ribane+Industrie+avis';
+{const bs=[...document.querySelectorAll('#stars button')];let sel=0;const paint=n=>bs.forEach((b,i)=>b.classList.toggle('on',i<n));
+bs.forEach((b,i)=>{b.onmouseenter=()=>paint(i+1);b.onfocus=()=>paint(i+1);b.onclick=()=>{sel=i+1;paint(sel);const a=$('#act');$('#after').hidden=false;
+if(sel>=4){$('#thx').textContent='Merci pour vos '+sel+' étoiles ! Pouvez-vous aussi partager votre avis sur Google ?';a.href=REVIEW_URL;a.textContent='Publier mon avis sur Google'}
+else{$('#thx').textContent='Merci. Dites-nous ce que nous pouvons améliorer, nous vous répondons directement.';a.href='https://wa.me/212621654061?text='+encodeURIComponent('Bonjour Ribane Industrie, je vous donne '+sel+'/5. Voici mon retour : ');a.textContent='Écrire sur WhatsApp'}}});
+$('#stars').onmouseleave=()=>paint(sel)}
 $('#f').onsubmit=e=>{e.preventDefault();const f=e.target,t='Bonjour, je suis '+f.n.value+' (tél : '+f.t.value+'). '+f.m.value;window.open('https://wa.me/212621654061?text='+encodeURIComponent(t),'_blank');$('#ok').style.display='block'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:rm?'auto':'smooth'})});
 </script></body></html>
